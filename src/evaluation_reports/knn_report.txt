@@ -1,0 +1,21 @@
+KNN Classification Report:
+                    precision    recall  f1-score   support
+
+  huynh nguyen son       0.00      0.00      0.00       1.0
+vo hoang gia khanh       0.00      0.00      0.00       1.0
+  huynh nguyen son       0.00      0.00      0.00       1.0
+         gia khanh       0.00      0.00      0.00       2.0
+        Nguyen Son       0.00      0.00      0.00       2.0
+           Son Son       0.00      0.00      0.00       1.0
+   Nguyen Quoc Huy       0.00      0.00      0.00       2.0
+             rinez       0.00      0.00      0.00       2.0
+          hihihaha       0.00      0.00      0.00       1.0
+   Pham Hoang Sang       0.00      0.00      0.00       1.0
+            rinez1       0.00      0.00      0.00       1.0
+            Rinez3       0.00      0.00      0.00       2.0
+
+         micro avg       0.00      0.00      0.00      17.0
+         macro avg       0.00      0.00      0.00      17.0
+      weighted avg       0.00      0.00      0.00      17.0
+
+Accuracy: nan%

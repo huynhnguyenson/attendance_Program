@@ -1,0 +1,11 @@
+#  đóng băng thư viện để sau này deploy hoặc đóng gói với docker
+pip freeze > requirements.txt
+--------------------------------
+# in ra hết cấu trúc thư mục dự án 
+tree -I '__pycache__|.git|.venv|env|node_modules|*.pyc|*.log|*.sqlite3'
+--------------------------------
+# activate môi trường ảo 
+source venv/bin/activate
+--------------------------------
+# run flask 
+flask run

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đánh Giá Mô Hình Nhận Diện Khuôn Mặt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enhanced.css') }}">
+    <style>
+        .model-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .model-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .model-header {
+            padding: 16px 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .model-title {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .model-title i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        .model-badge {
+            background-color: #e9ecef;
+            color: var(--dark-color);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .model-badge.good {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .model-badge.medium {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        
+        .model-badge.bad {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        
+        .model-content {
+            padding: 20px;
+        }
+        
+        .model-description {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .model-metrics {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .metric-item {
+            flex: 1;
+            min-width: 120px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: var(--gray-color);
+        }
+        
+        .model-action {
+            text-align: center;
+        }
+        
+        .tabs-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .report-text {
+            white-space: pre-wrap;
+            font-family: monospace;
+            line-height: 1.5;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .chart-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .chart-image {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .evaluation-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .accuracy-meter {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .accuracy-value {
+            height: 100%;
+            border-radius: 4px;
+            background-color: var(--primary-color);
+        }
+        
+        .accuracy-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="background-animation">
+            <div class="shape-container">
+                <div class="shape shape1"></div>
+                <div class="shape shape2"></div>
+                <div class="shape shape3"></div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <header>
+                <div class="header-title">
+                    <h1><i class="fas fa-chart-bar pulse-icon"></i> Đánh Giá Mô Hình Nhận Diện Khuôn Mặt</h1>
+                    <p class="subtitle">So sánh hiệu suất giữa các thuật toán nhận diện khuôn mặt</p>
+                </div>
+                <a href="/" class="back-button"><i class="fas fa-home"></i> Trang chủ</a>
+            </header>
+            
+            <main>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Thông tin đánh giá</strong>
+                        <p>Đánh giá được thực hiện trên tập dữ liệu kiểm thử, với các chỉ số về độ chính xác, precision, recall và F1-score cho từng mô hình.</p>
+                    </div>
+                </div>
+                
+                <div class="tabs-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="overview">Tổng quan</div>
+                        <div class="tab" data-tab="knn">KNN</div>
+                        <div class="tab" data-tab="svm">SVM</div>
+                        <div class="tab" data-tab="ensemble">Ensemble</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="overview-content">
+                        <h2 class="section-title">So sánh các mô hình</h2>
+                        
+                        <div class="chart-container">
+                            <img src="/static/evaluation_reports/model_comparison.png" alt="So sánh các mô hình" class="chart-image" id="comparison-chart">
+                        </div>
+                        
+                        <div class="models-overview">
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-title">
+                                        <i class="fas fa-robot"></i> SFace (Deep Learning)
+                                    </div>
+                                    <span class="model-badge good">Độ chính xác cao</span>
+                                </div>
+                                <div class="model-content">
+                                    <div class="model-description">
+                                        <p>SFace là mô hình Deep Learning chuyên dụng cho nhận diện khuôn mặt, sử dụng mạng neural convolutional (CNN) để trích xuất đặc trưng.</p>
+                                    </div>
+                                    <div class="model-metrics">
+                                        <div class="metric-item">
+                                            <div class="metric-value">~98%</div>
+                                            <div class="metric-label">Độ chính xác</div>
+                                        </div>
+                                        <div class="metric-item">
+                                            <div class="metric-value">Cao</div>
+                                            <div class="metric-label">Độ tin cậy</div>
+                                        </div>
+                                        <div class="metric-item">
+                                            <div class="metric-value">Thấp</div>
+                                            <div class="metric-label">Thời gian huấn luyện</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-title">
+                                        <i class="fas fa-project-diagram"></i> KNN
+                                    </div>
+                                    <span class="model-badge medium" id="knn-badge">Đang đánh giá...</span>
+                                </div>
+                                <div class="model-content">
+                                    <div class="model-description">
+                                        <p>K-Nearest Neighbors (KNN) là thuật toán phân loại dựa trên khoảng cách giữa các điểm dữ liệu, đơn giản và hiệu quả cho tập dữ liệu nhỏ.</p>
+                                    </div>
+                                    <div class="accuracy-container">
+                                        <div class="accuracy-meter">
+                                            <div class="accuracy-value" id="knn-accuracy-bar" style="width: 0%"></div>
+                                        </div>
+                                        <div class="accuracy-label">
+                                            <span>0%</span>
+                                            <span id="knn-accuracy-value">Chưa có dữ liệu</span>
+                                            <span>100%</span>
+                                        </div>
+                                    </div>
+                                    <div class="model-action">
+                                        <button class="btn primary" id="knn-details-btn" onclick="switchTab('knn')">
+                                            <i class="fas fa-chart-line"></i> Xem chi tiết
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-title">
+                                        <i class="fas fa-vector-square"></i> SVM
+                                    </div>
+                                    <span class="model-badge medium" id="svm-badge">Đang đánh giá...</span>
+                                </div>
+                                <div class="model-content">
+                                    <div class="model-description">
+                                        <p>Support Vector Machine (SVM) là thuật toán học máy có khả năng phân loại dữ liệu trong không gian nhiều chiều, hiệu quả với dữ liệu phức tạp.</p>
+                                    </div>
+                                    <div class="accuracy-container">
+                                        <div class="accuracy-meter">
+                                            <div class="accuracy-value" id="svm-accuracy-bar" style="width: 0%"></div>
+                                        </div>
+                                        <div class="accuracy-label">
+                                            <span>0%</span>
+                                            <span id="svm-accuracy-value">Chưa có dữ liệu</span>
+                                            <span>100%</span>
+                                        </div>
+                                    </div>
+                                    <div class="model-action">
+                                        <button class="btn primary" id="svm-details-btn" onclick="switchTab('svm')">
+                                            <i class="fas fa-chart-line"></i> Xem chi tiết
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-title">
+                                        <i class="fas fa-layer-group"></i> Ensemble
+                                    </div>
+                                    <span class="model-badge medium" id="ensemble-badge">Đang đánh giá...</span>
+                                </div>
+                                <div class="model-content">
+                                    <div class="model-description">
+                                        <p>Ensemble là phương pháp kết hợp nhiều mô hình (KNN và SVM) để cải thiện độ chính xác, lấy ưu điểm của từng mô hình thành phần.</p>
+                                    </div>
+                                    <div class="accuracy-container">
+                                        <div class="accuracy-meter">
+                                            <div class="accuracy-value" id="ensemble-accuracy-bar" style="width: 0%"></div>
+                                        </div>
+                                        <div class="accuracy-label">
+                                            <span>0%</span>
+                                            <span id="ensemble-accuracy-value">Chưa có dữ liệu</span>
+                                            <span>100%</span>
+                                        </div>
+                                    </div>
+                                    <div class="model-action">
+                                        <button class="btn primary" id="ensemble-details-btn" onclick="switchTab('ensemble')">
+                                            <i class="fas fa-chart-line"></i> Xem chi tiết
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="evaluation-actions">
+                            <button class="btn primary" id="evaluate-all-btn">
+                                <i class="fas fa-sync-alt"></i> Đánh giá tất cả
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="knn-content">
+                        <h2 class="section-title">K-Nearest Neighbors (KNN)</h2>
+                        
+                        <div class="model-detail-card">
+                            <div class="model-info">
+                                <p>KNN (K-Nearest Neighbors) là thuật toán phân loại dựa trên khoảng cách, phân loại dựa vào đa số trong k điểm dữ liệu gần nhất. Trong hệ thống này, KNN được tối ưu với k=3 và sử dụng khoảng cách cosine để so sánh vector đặc trưng.</p>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <img src="/static/evaluation_reports/knn_confusion_matrix.png" alt="KNN Confusion Matrix" class="chart-image">
+                            </div>
+                            
+                            <h3>Báo cáo đánh giá chi tiết</h3>
+                            <div id="knn-report" class="report-text">
+                                <div id="loading-knn" class="loading">
+                                    <div class="spinner"></div>
+                                </div>
+                                <div id="knn-report-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="svm-content">
+                        <h2 class="section-title">Support Vector Machine (SVM)</h2>
+                        
+                        <div class="model-detail-card">
+                            <div class="model-info">
+                                <p>SVM (Support Vector Machine) là thuật toán học máy có giám sát tìm siêu phẳng tối ưu phân tách các lớp dữ liệu. Trong hệ thống này, SVM sử dụng kernel RBF và được tối ưu hóa với C=10 để cân bằng giữa biên và lỗi phân loại.</p>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <img src="/static/evaluation_reports/svm_confusion_matrix.png" alt="SVM Confusion Matrix" class="chart-image">
+                            </div>
+                            
+                            <h3>Báo cáo đánh giá chi tiết</h3>
+                            <div id="svm-report" class="report-text">
+                                <div id="loading-svm" class="loading">
+                                    <div class="spinner"></div>
+                                </div>
+                                <div id="svm-report-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="ensemble-content">
+                        <h2 class="section-title">Ensemble (KNN + SVM)</h2>
+                        
+                        <div class="model-detail-card">
+                            <div class="model-info">
+                                <p>Ensemble là phương pháp kết hợp nhiều mô hình để cải thiện kết quả dự đoán. Trong hệ thống này, Ensemble kết hợp KNN và SVM với trọng số lần lượt là 0.4 và 0.6, tận dụng điểm mạnh của cả hai thuật toán.</p>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <img src="/static/evaluation_reports/ensemble_confusion_matrix.png" alt="Ensemble Confusion Matrix" class="chart-image">
+                            </div>
+                            
+                            <h3>Báo cáo đánh giá chi tiết</h3>
+                            <div id="ensemble-report" class="report-text">
+                                <div id="loading-ensemble" class="loading">
+                                    <div class="spinner"></div>
+                                </div>
+                                <div id="ensemble-report-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <footer>
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <i class="fas fa-id-badge"></i>
+                        <span>Face Detection Attendance</span>
+                    </div>
+                    <p>&copy; 2025 - Được phát triển bởi Rinez</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab');
+            
+            function switchTab(tabId) {
+                // Ẩn tất cả nội dung
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Bỏ chọn tất cả tabs
+                tabs.forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Hiển thị nội dung được chọn
+                document.getElementById(tabId + '-content').classList.add('active');
+                
+                // Chọn tab tương ứng
+                document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+                
+                // Tải báo cáo nếu chưa có
+                if (tabId !== 'overview') {
+                    loadModelReport(tabId);
+                }
+            }
+            
+            // Gán sự kiện cho các tab
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    switchTab(tab.getAttribute('data-tab'));
+                });
+            });
+            
+            // Hàm hiển thị trạng thái loading
+            function showLoading(modelType) {
+                document.getElementById(`loading-${modelType}`).style.display = 'flex';
+                document.getElementById(`${modelType}-report-content`).innerHTML = '';
+            }
+            
+            // Hàm ẩn trạng thái loading
+            function hideLoading(modelType) {
+                document.getElementById(`loading-${modelType}`).style.display = 'none';
+            }
+            
+            // Hàm lấy báo cáo đánh giá cho một mô hình
+            function loadModelReport(modelType) {
+                showLoading(modelType);
+                
+                fetch(`/api/get-evaluation-report/${modelType}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.text();
+                    })
+                    .then(data => {
+                        hideLoading(modelType);
+                        document.getElementById(`${modelType}-report-content`).innerHTML = data.replace(/\n/g, '<br>');
+                        
+                        // Lấy giá trị accuracy từ báo cáo
+                        const accuracyMatch = data.match(/Accuracy:\s*([\d.]+)%/);
+                        if (accuracyMatch && accuracyMatch[1]) {
+                            const accuracy = parseFloat(accuracyMatch[1]);
+                            updateAccuracyUI(modelType, accuracy);
+                        }
+                    })
+                    .catch(error => {
+                        hideLoading(modelType);
+                        document.getElementById(`${modelType}-report-content`).innerHTML = `<div class="alert alert-danger">Lỗi khi lấy báo cáo: ${error.message}</div>`;
+                    });
+            }
+            
+            // Hàm cập nhật giao diện hiển thị độ chính xác
+            function updateAccuracyUI(modelType, accuracy) {
+                // Cập nhật thanh tiến trình
+                const accuracyBar = document.getElementById(`${modelType}-accuracy-bar`);
+                if (accuracyBar) {
+                    accuracyBar.style.width = `${accuracy}%`;
+                }
+                
+                // Cập nhật giá trị
+                const accuracyValue = document.getElementById(`${modelType}-accuracy-value`);
+                if (accuracyValue) {
+                    accuracyValue.textContent = `${accuracy.toFixed(2)}%`;
+                }
+                
+                // Cập nhật badge
+                const badge = document.getElementById(`${modelType}-badge`);
+                if (badge) {
+                    badge.textContent = `Độ chính xác: ${accuracy.toFixed(2)}%`;
+                    badge.className = 'model-badge';
+                    
+                    if (accuracy >= 90) {
+                        badge.classList.add('good');
+                    } else if (accuracy >= 70) {
+                        badge.classList.add('medium');
+                    } else {
+                        badge.classList.add('bad');
+                    }
+                }
+            }
+            
+            // Hàm đánh giá tất cả các mô hình
+            function evaluateAllModels() {
+                // Hiển thị trạng thái đang đánh giá
+                document.getElementById('knn-badge').textContent = 'Đang đánh giá...';
+                document.getElementById('svm-badge').textContent = 'Đang đánh giá...';
+                document.getElementById('ensemble-badge').textContent = 'Đang đánh giá...';
+                
+                fetch('/api/evaluate-models')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Cập nhật UI với kết quả
+                            for (const [modelType, result] of Object.entries(data.results)) {
+                                updateAccuracyUI(modelType, result.accuracy * 100);
+                            }
+                            
+                            // Cập nhật hình ảnh biểu đồ so sánh (tránh cache)
+                            const timestamp = new Date().getTime();
+                            document.getElementById('comparison-chart').src = `/static/evaluation_reports/model_comparison.png?t=${timestamp}`;
+                            
+                            // Cập nhật hình ảnh confusion matrix
+                            document.querySelectorAll('.chart-image').forEach(img => {
+                                if (img.id !== 'comparison-chart') {
+                                    const src = img.src.split('?')[0];
+                                    img.src = `${src}?t=${timestamp}`;
+                                }
+                            });
+                        } else {
+                            alert(`Lỗi: ${data.message}`);
+                        }
+                    })
+                    .catch(error => {
+                        alert(`Lỗi khi đánh giá mô hình: ${error.message}`);
+                    });
+            }
+            
+            // Gắn sự kiện cho nút đánh giá tất cả
+            document.getElementById('evaluate-all-btn').addEventListener('click', evaluateAllModels);
+            
+            // Tải độ chính xác ban đầu cho các mô hình
+            ['knn', 'svm', 'ensemble'].forEach(modelType => {
+                fetch(`/api/get-evaluation-report/${modelType}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            return null;
+                        }
+                        return response.text();
+                    })
+                    .then(data => {
+                        if (data) {
+                            const accuracyMatch = data.match(/Accuracy:\s*([\d.]+)%/);
+                            if (accuracyMatch && accuracyMatch[1]) {
+                                const accuracy = parseFloat(accuracyMatch[1]);
+                                updateAccuracyUI(modelType, accuracy);
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error(`Lỗi khi lấy báo cáo ${modelType}:`, error);
+                    });
+            });
+        });
+        
+        // Hàm để cho phép gọi từ sự kiện inline
+        function switchTab(tabId) {
+            document.querySelector(`.tab[data-tab="${tabId}"]`).click();
+        }
+    </script>
+</body>
+</html>

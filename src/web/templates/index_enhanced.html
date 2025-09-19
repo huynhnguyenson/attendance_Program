@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Chấm Công Nhân Viên Bằng Khuôn Mặt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enhanced.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="background-animation">
+            <div class="shape-container">
+                <div class="shape shape1"></div>
+                <div class="shape shape2"></div>
+                <div class="shape shape3"></div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <header class="main-header">
+                <div class="logo-container">
+                    <i class="fas fa-id-badge logo-icon"></i>
+                    <h1>Hệ Thống Chấm Công Nhận Diện Khuôn Mặt</h1>
+                </div>
+                <p class="subtitle">Sử dụng AI để quản lý chấm công hiệu quả</p>
+            </header>
+            
+            <main class="dashboard">
+                <div class="card card-register" onclick="window.location.href='/register'">
+                    <div class="card-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>Đăng Ký Nhân Viên</h2>
+                        <p>Thêm nhân viên mới vào hệ thống chấm công</p>
+                        <span class="card-action">Nhấp để đăng ký <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </div>
+                
+                <div class="card card-attendance" onclick="window.location.href='/attendance'">
+                    <div class="card-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>Chấm Công</h2>
+                        <p>Quét khuôn mặt để chấm công nhanh chóng</p>
+                        <span class="card-action">Bắt đầu chấm công <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </div>
+                
+                <div class="card card-evaluation" onclick="window.location.href='/evaluation'">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>Đánh Giá Mô Hình</h2>
+                        <p>Xem báo cáo đánh giá các mô hình nhận diện</p>
+                        <span class="card-action">Xem báo cáo <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </div>
+            </main>
+            
+            <div class="feature-section">
+                <h2>Tính năng nổi bật</h2>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                        <h3>Nhận diện nhanh chóng</h3>
+                        <p>Nhận diện khuôn mặt chỉ trong vài giây với độ chính xác cao</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                        <h3>Nhiều mô hình AI</h3>
+                        <p>Hỗ trợ các mô hình SFace, KNN, SVM và Ensemble</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                        <h3>Bảo mật cao</h3>
+                        <p>Dữ liệu khuôn mặt được mã hóa và lưu trữ an toàn</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                        <h3>Báo cáo chi tiết</h3>
+                        <p>Theo dõi và xuất báo cáo chấm công linh hoạt</p>
+                    </div>
+                </div>
+            </div>
+            
+            <footer>
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <i class="fas fa-id-badge"></i>
+                        <span>Face Detection Attendance</span>
+                    </div>
+                    <p>&copy; 2025 - Được phát triển bởi Rinez</p>
+                    <div class="footer-links">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <script>
+        // Thêm hiệu ứng cho các card
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    cards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

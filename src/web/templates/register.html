@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Nhân Viên - Hệ Thống Chấm Công Bằng Khuôn Mặt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-user-plus"></i> Đăng Ký Nhân Viên</h1>
+            <a href="/" class="back-button"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        </header>
+        
+        <main class="register-form">
+            <div class="form-section">
+                <label for="employee-name">Tên nhân viên:</label>
+                <input type="text" id="employee-name" placeholder="Nhập tên nhân viên" required>
+            </div>
+            
+            <div class="camera-section">
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay playsinline></video>
+                    <canvas id="camera-canvas" style="display: none;"></canvas>
+                    <div class="camera-overlay">
+                        <div class="face-guide"></div>
+                        <div class="position-indicator" id="position-indicator"></div>
+                        <div id="position-count" class="position-count"></div>
+                        <div id="direction-arrow-left" class="direction-arrow left" style="display: none;">←</div>
+                        <div id="direction-arrow-right" class="direction-arrow right" style="display: none;">→</div>
+                        <div id="direction-arrow-up" class="direction-arrow up" style="display: none;">↑</div>
+                        <div id="direction-arrow-down" class="direction-arrow down" style="display: none;">↓</div>
+                    </div>
+                </div>
+                
+                <div class="camera-controls">
+                    <button id="start-camera" class="btn primary"><i class="fas fa-video"></i> Bật Camera</button>
+                    <button id="start-capture" class="btn success" disabled><i class="fas fa-camera"></i> Chụp Ảnh (30)</button>
+                    <button id="submit-registration" class="btn primary" disabled><i class="fas fa-save"></i> Đăng Ký</button>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-value" style="width: 0%"></div>
+                </div>
+                
+                <div id="capture-status" class="status-message"></div>
+            </div>
+            
+            <div class="preview-section">
+                <h3>Ảnh đã chụp</h3>
+                <div id="image-previews" class="image-grid"></div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>&copy; 2023 Face Detection Attendance System</p>
+        </footer>
+    </div>
+    
+    <!-- Process Popup -->
+    <div class="process-popup" id="processPopup">
+        <div class="process-content">
+            <div class="process-icon">
+                <i class="fas fa-cog fa-spin"></i>
+            </div>
+            <h3 class="process-title" id="processTitle">Đang xử lý</h3>
+            <p class="process-message" id="processMessage">Vui lòng đợi trong giây lát...</p>
+            <div class="process-progress">
+                <div class="process-progress-value" id="processProgress" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+</body>
+</html>

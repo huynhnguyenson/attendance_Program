@@ -1,0 +1,4 @@
+Model,Accuracy
+KNN,
+SVM,1.0
+ENSEMBLE,1.0

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Nhân Viên - Hệ Thống Chấm Công Bằng Khuôn Mặt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enhanced.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="background-animation">
+            <div class="shape-container">
+                <div class="shape shape1"></div>
+                <div class="shape shape2"></div>
+                <div class="shape shape3"></div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <header>
+                <div class="header-title">
+                    <h1><i class="fas fa-user-plus pulse-icon"></i> Đăng Ký Nhân Viên</h1>
+                    <p class="subtitle">Thêm nhân viên mới vào hệ thống nhận diện khuôn mặt</p>
+                </div>
+                <a href="/" class="back-button"><i class="fas fa-home"></i> Trang chủ</a>
+            </header>
+            
+            <main class="register-form">
+                <div class="registration-steps">
+                    <div class="step active" id="step-1">
+                        <div class="step-number">1</div>
+                        <div class="step-text">Thông tin</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-2">
+                        <div class="step-number">2</div>
+                        <div class="step-text">Chụp ảnh</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-3">
+                        <div class="step-number">3</div>
+                        <div class="step-text">Xác nhận</div>
+                    </div>
+                </div>
+                
+                <div class="form-section card-style">
+                    <h3><i class="fas fa-id-card"></i> Thông tin nhân viên</h3>
+                    <div class="input-group">
+                        <label for="employee-name">Họ và tên</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="employee-name" placeholder="Nhập tên đầy đủ của nhân viên" required>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="employee-id">Mã nhân viên (tùy chọn)</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-fingerprint input-icon"></i>
+                            <input type="text" id="employee-id" placeholder="Nhập mã nhân viên nếu có">
+                        </div>
+                    </div>
+                    
+                    <div class="form-option">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="train-ml" checked>
+                            <span class="checkmark"></span>
+                            <span>Huấn luyện lại mô hình ML sau khi đăng ký</span>
+                        </label>
+                        <div class="tooltip">
+                            <i class="fas fa-info-circle"></i>
+                            <span class="tooltiptext">Tự động huấn luyện lại các mô hình KNN và SVM để cập nhật nhận diện</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="camera-section card-style">
+                    <h3><i class="fas fa-camera"></i> Chụp ảnh khuôn mặt</h3>
+                    <p class="section-desc">Hệ thống sẽ chụp 30 ảnh khuôn mặt ở các góc khác nhau để tăng độ chính xác nhận diện</p>
+                    
+                    <div class="camera-container">
+                        <video id="camera-feed" autoplay playsinline></video>
+                        <canvas id="camera-canvas" style="display: none;"></canvas>
+                        <div class="camera-overlay">
+                            <div class="face-guide"></div>
+                            <div class="position-indicator" id="position-indicator"></div>
+                            <div id="position-count" class="position-count"></div>
+                            <div id="direction-arrow-left" class="direction-arrow left" style="display: none;">←</div>
+                            <div id="direction-arrow-right" class="direction-arrow right" style="display: none;">→</div>
+                            <div id="direction-arrow-up" class="direction-arrow up" style="display: none;">↑</div>
+                            <div id="direction-arrow-down" class="direction-arrow down" style="display: none;">↓</div>
+                        </div>
+                        <div class="camera-status" id="camera-status">
+                            <i class="fas fa-video-slash"></i>
+                            <span>Camera chưa được kích hoạt</span>
+                        </div>
+                    </div>
+                    
+                    <div class="camera-controls">
+                        <button id="start-camera" class="btn primary"><i class="fas fa-video"></i> Bật Camera</button>
+                        <button id="start-capture" class="btn success" disabled><i class="fas fa-camera"></i> Chụp Ảnh (30)</button>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-value" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text">Chưa bắt đầu</div>
+                    </div>
+                    
+                    <div id="capture-status" class="status-message"></div>
+                </div>
+                
+                <div class="preview-section card-style">
+                    <h3><i class="fas fa-images"></i> Ảnh đã chụp</h3>
+                    <p class="section-desc">Kiểm tra lại ảnh trước khi đăng ký</p>
+                    <div id="image-previews" class="image-grid"></div>
+                    
+                    <div class="registration-controls">
+                        <button id="retake-photos" class="btn secondary" disabled><i class="fas fa-redo"></i> Chụp lại</button>
+                        <button id="submit-registration" class="btn primary" disabled><i class="fas fa-save"></i> Đăng Ký</button>
+                    </div>
+                </div>
+                
+                <div class="result-section card-style" id="registration-result" style="display: none;">
+                    <div class="result-success">
+                        <div class="checkmark-circle">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h2>Đăng Ký Thành Công!</h2>
+                    </div>
+                    <div class="result-content">
+                        <p>Đã đăng ký nhân viên <strong id="registered-name"></strong> vào hệ thống.</p>
+                        <p>Nhân viên này đã có thể sử dụng tính năng chấm công bằng khuôn mặt.</p>
+                        
+                        <div class="result-actions">
+                            <button class="btn secondary" onclick="window.location.reload()"><i class="fas fa-user-plus"></i> Đăng ký thêm</button>
+                            <button class="btn primary" onclick="window.location.href='/'"><i class="fas fa-home"></i> Trang chủ</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <footer>
+                <div class="footer-content">
+                    <div class="footer-logo">
+                        <i class="fas fa-id-badge"></i>
+                        <span>Face Detection Attendance</span>
+                    </div>
+                    <p>&copy; 2025 - Được phát triển bởi Rinez</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <!-- Process Popup -->
+    <div class="process-popup" id="processPopup">
+        <div class="process-content">
+            <div class="process-icon">
+                <i class="fas fa-cog fa-spin"></i>
+            </div>
+            <h3 class="process-title" id="processTitle">Đang xử lý</h3>
+            <p class="process-message" id="processMessage">Vui lòng đợi trong giây lát...</p>
+            <div class="process-progress">
+                <div class="process-progress-value" id="processProgress" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Thêm code mới để cập nhật UI
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cập nhật hiển thị của các bước
+            function updateSteps(step) {
+                document.querySelectorAll('.step').forEach((el, index) => {
+                    if (index + 1 < step) {
+                        el.classList.add('completed');
+                        el.classList.remove('active');
+                    } else if (index + 1 === step) {
+                        el.classList.add('active');
+                        el.classList.remove('completed');
+                    } else {
+                        el.classList.remove('active', 'completed');
+                    }
+                });
+            }
+            
+            // Bắt sự kiện khi bật camera để chuyển sang bước 2
+            const startCameraBtn = document.getElementById('start-camera');
+            if (startCameraBtn) {
+                startCameraBtn.addEventListener('click', function() {
+                    setTimeout(() => {
+                        updateSteps(2);
+                    }, 1000);
+                });
+            }
+            
+            // Bắt sự kiện khi nhấn submit để chuyển sang bước 3
+            const submitBtn = document.getElementById('submit-registration');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function() {
+                    updateSteps(3);
+                });
+            }
+            
+            // Nút chụp lại ảnh
+            const retakeBtn = document.getElementById('retake-photos');
+            if (retakeBtn) {
+                retakeBtn.addEventListener('click', function() {
+                    // Xóa ảnh đã chụp
+                    document.getElementById('image-previews').innerHTML = '';
+                    // Về bước 2
+                    updateSteps(2);
+                    // Reset progress
+                    document.querySelector('.progress-value').style.width = '0%';
+                    document.querySelector('.progress-text').textContent = 'Chưa bắt đầu';
+                });
+            }
+        });
+    </script>
+    
+    <!-- Giữ lại script chính -->
+    <script src="{{ url_for('static', filename='js/register_enhanced.js') }}"></script>
+</body>
+</html>

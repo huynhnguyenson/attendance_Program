@@ -1,0 +1,21 @@
+SVM Classification Report:
+                    precision    recall  f1-score   support
+
+  huynh nguyen son       1.00      1.00      1.00         1
+vo hoang gia khanh       1.00      1.00      1.00         1
+  huynh nguyen son       1.00      1.00      1.00         1
+         gia khanh       1.00      1.00      1.00         2
+        Nguyen Son       1.00      1.00      1.00         2
+           Son Son       1.00      1.00      1.00         1
+   Nguyen Quoc Huy       1.00      1.00      1.00         2
+             rinez       1.00      1.00      1.00         2
+          hihihaha       1.00      1.00      1.00         1
+   Pham Hoang Sang       1.00      1.00      1.00         1
+            rinez1       1.00      1.00      1.00         1
+            Rinez3       1.00      1.00      1.00         2
+
+          accuracy                           1.00        17
+         macro avg       1.00      1.00      1.00        17
+      weighted avg       1.00      1.00      1.00        17
+
+Accuracy: 100.00%
